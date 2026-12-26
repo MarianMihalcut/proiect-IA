@@ -1,6 +1,6 @@
 import unittest
-from connect4 import ConnectFour
-from mcts_helpers import rollout, backpropagate
+from model.connect4 import ConnectFour
+from model.mcts_helpers import rollout, backpropagate
 
 class MockNode:
     def __init__(self, state, parent = None):

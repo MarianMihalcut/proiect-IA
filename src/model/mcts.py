@@ -1,7 +1,7 @@
 import math
 import random
 
-from mcts_helpers import rollout, backpropagate
+from model.mcts_helpers import rollout, backpropagate
 
 
 class Node:

@@ -1,5 +1,5 @@
 import unittest
-from connect4 import ConnectFour
+from model.connect4 import ConnectFour
 
 class TestConnectFour(unittest.TestCase):
     def test_initial_state(self):
