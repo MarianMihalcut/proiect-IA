@@ -1,1 +1,54 @@
-# proiect-IA
+# Connect Four cu Monte Carlo Tree Search
+
+Proiect pentru disciplina Inteligență Artificială: un joc de Connect Four (4 în linie) în care un om joacă împotriva calculatorului. Calculatorul își alege mutările cu algoritmul Monte Carlo Tree Search (MCTS).
+
+> **Stadiu:** în lucru. Se poate juca împotriva calculatorului în interfața grafică. Urmează statisticile mutărilor și experimentele AI vs AI. Detalii în [PROGRESS.md](PROGRESS.md).
+
+## Jocul
+
+Doi jucători plasează pe rând câte o piesă într-o tablă cu 7 coloane și 6 rânduri. Piesa cade pe cea mai de jos poziție liberă din coloana aleasă. Câștigă primul jucător care aliniază 4 piese pe orizontală, verticală sau diagonală. Dacă tabla se umple fără câștigător, jocul se termină la egalitate.
+
+## Algoritmul
+
+Pentru fiecare mutare, MCTS construiește un arbore de căutare repetând patru pași:
+
+1. **Selecție:** coboară în arbore cu formula UCT, care echilibrează explorarea mutărilor noi și exploatarea celor promițătoare.
+2. **Expansiune:** adaugă în arbore o mutare neîncercată.
+3. **Simulare:** joacă aleatoriu până la finalul partidei.
+4. **Backpropagation:** actualizează vizitele și victoriile pe drumul înapoi spre rădăcină; o remiză valorează 0,5.
+
+La final se alege mutarea cu cele mai multe vizite. Utilizatorul poate seta numărul de simulări: în general, mai multe simulări înseamnă un joc mai bun, dar un timp de gândire mai lung.
+
+## Structura proiectului
+
+| Fișier | Conținut |
+|---|---|
+| `src/connect4.py` | Motorul jocului: mutări, detectarea victoriei și a remizei, clonarea stării |
+| `src/mcts.py` | Clasa `Node`, selecția UCT, expansiunea și funcția `search()` |
+| `src/mcts_helpers.py` | Simularea aleatoare și backpropagation |
+| `src/gui.py` | Interfața grafică (pygame) |
+| `tests/` | Teste unitare |
+
+## Instalare
+
+Este necesar Python 3.10 sau mai nou. Din rădăcina proiectului:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate        # pe Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+## Rularea jocului
+
+```bash
+python src/gui.py
+```
+
+Apasă pe o coloană pentru a plasa o piesă. În panoul din dreapta poți seta numărul de simulări, poți alege cine începe și poți porni un joc nou.
+
+## Rularea testelor
+
+```bash
+python -m pytest
+```
