@@ -11,19 +11,31 @@ pygame = pytest.importorskip("pygame")
 
 from connect4 import ConnectFour
 import gui
+from mcts import Node, build_tree
 
 
 def click(app, pos):
+    pos = app.canvas.to_screen(pos)
     app.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=pos))
 
 
 def click_column(app, col):
-    click(app, (col * gui.CELL + 5, 300))
+    click(app, (col * gui.CELL + 10, 500))
 
 
 def type_text(app, text):
     for char in text:
         app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=ord(char), unicode=char))
+
+
+def tree_choosing(col):
+    """Înlocuiește căutarea cu un arbore care are o singură mutare, `col`."""
+    def fake_build_tree(state, n_simulations):
+        root = Node(state)
+        root.untried_moves = [col]
+        root.visits = root.expand().visits = 1
+        return root
+    return fake_build_tree
 
 
 def settle(app):
@@ -40,7 +52,8 @@ def settle(app):
 class TestGui(unittest.TestCase):
     def setUp(self):
         pygame.init()
-        self.app = gui.App()
+        # Alte dimensiuni și proporții decât cele de proiectare
+        self.app = gui.App(pygame.display.set_mode((1280, 800)))
         self.app.input_text = "20"  # preluat la primul click
 
     def tearDown(self):
@@ -55,7 +68,7 @@ class TestGui(unittest.TestCase):
         self.assertTrue(self.app.human_can_move())
 
     def test_human_win_is_shown(self):
-        with patch("gui.search", return_value=1):
+        with patch("gui.build_tree", side_effect=tree_choosing(1)):
             for _ in range(4):
                 click_column(self.app, 0)
                 settle(self.app)
@@ -70,11 +83,11 @@ class TestGui(unittest.TestCase):
         self.assertEqual(self.app.human, ConnectFour.PLAYER_2)
 
     def test_restart_ignores_old_ai_result(self):
-        def slow_search(state, n_simulations):
+        def slow_build_tree(state, n_simulations):
             time.sleep(0.05)
-            return 6
+            return tree_choosing(6)(state, n_simulations)
 
-        with patch("gui.search", side_effect=slow_search):
+        with patch("gui.build_tree", side_effect=slow_build_tree):
             click_column(self.app, 3)
             while not self.app.ai_thinking:
                 self.app.update(1 / 60)
@@ -83,7 +96,30 @@ class TestGui(unittest.TestCase):
             for _ in range(5):
                 self.app.update(1 / 60)
         self.assertEqual(self.app.game.moves_played, 0)
+        self.assertIsNone(self.app.tree_view)
         self.assertTrue(self.app.human_can_move())
+
+    def test_tree_appears_after_ai_move_and_clears_on_restart(self):
+        self.assertIsNone(self.app.tree_view)
+        for simulations in ("1", "300"):  # arbore cu un singur nod, apoi unul complet
+            self.app.input_text = simulations
+            click_column(self.app, 3)
+            settle(self.app)
+            self.assertIsNotNone(self.app.tree_view)
+        click(self.app, self.app.new_game_rect.center)
+        self.assertIsNone(self.app.tree_view)
+
+    def test_tree_view_shows_node_statistics(self):
+        root = build_tree(ConnectFour(), 100)
+        view = gui.TreeView(root, human=ConnectFour.PLAYER_2)
+        for shown, child in zip(view.levels[0], root.children):
+            self.assertEqual(shown["visits"], child.visits)
+            self.assertAlmostEqual(shown["win_rate"], child.wins / child.visits)
+
+    def test_quit_button(self):
+        pygame.event.clear()
+        click(self.app, self.app.quit_rect.center)
+        self.assertTrue(pygame.event.peek(pygame.QUIT))
 
     def test_simulations_field(self):
         for text, expected in (("250", 250), ("0", 1), ("999999", gui.MAX_SIMULATIONS), ("a", gui.MAX_SIMULATIONS)):

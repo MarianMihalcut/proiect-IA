@@ -2,7 +2,7 @@
 
 Proiect pentru disciplina Inteligență Artificială: un joc de Connect Four (4 în linie) în care un om joacă împotriva calculatorului. Calculatorul își alege mutările cu algoritmul Monte Carlo Tree Search (MCTS).
 
-> **Stadiu:** în lucru. Se poate juca împotriva calculatorului în interfața grafică. Urmează statisticile mutărilor și experimentele AI vs AI. Detalii în [PROGRESS.md](PROGRESS.md).
+> **Stadiu:** în lucru. Se poate juca împotriva calculatorului în interfața grafică. Urmează experimentele AI vs AI. Detalii în [PROGRESS.md](PROGRESS.md).
 
 ## Jocul
 
@@ -24,7 +24,7 @@ La final se alege mutarea cu cele mai multe vizite. Utilizatorul poate seta num�
 | Fișier | Conținut |
 |---|---|
 | `src/connect4.py` | Motorul jocului: mutări, detectarea victoriei și a remizei, clonarea stării |
-| `src/mcts.py` | Clasa `Node`, selecția UCT, expansiunea și funcția `search()` |
+| `src/mcts.py` | Clasa `Node`, selecția UCT, expansiunea, construirea arborelui și funcția `search()` |
 | `src/mcts_helpers.py` | Simularea aleatoare și backpropagation |
 | `src/gui.py` | Interfața grafică (pygame) |
 | `tests/` | Teste unitare |
@@ -45,7 +45,7 @@ pip install -r requirements.txt
 python src/gui.py
 ```
 
-Apasă pe o coloană pentru a plasa o piesă. În panoul din dreapta poți seta numărul de simulări, poți alege cine începe și poți porni un joc nou.
+Jocul se deschide pe tot ecranul; pentru ieșire, apasă Esc sau butonul „Ieșire”. Apasă pe o coloană pentru a plasa o piesă. În panoul din dreapta poți seta numărul de simulări, poți alege cine începe și poți porni un joc nou. După fiecare mutare a AI-ului, în dreapta apare arborele căutării, cu rata de victorie și vizitele pentru fiecare coloană.
 
 ## Rularea testelor
 
