@@ -21,12 +21,23 @@ La final se alege mutarea cu cele mai multe vizite. Utilizatorul poate seta num�
 
 ## Structura proiectului
 
+Codul este organizat după modelul MVC (Model–View–Controller):
+
+- **Model:** regulile jocului și algoritmul MCTS, fără nicio legătură cu interfața grafică.
+- **View:** tot ce se vede pe ecran; citește modelul, dar nu îl modifică.
+- **Controller:** leagă acțiunile utilizatorului de model și de interfață.
+
 | Fișier | Conținut |
 |---|---|
-| `src/connect4.py` | Motorul jocului: mutări, detectarea victoriei și a remizei, clonarea stării |
-| `src/mcts.py` | Clasa `Node`, selecția UCT, expansiunea, construirea arborelui și funcția `search()` |
-| `src/mcts_helpers.py` | Simularea aleatoare și backpropagation |
-| `src/gui.py` | Interfața grafică (pygame) |
+| `src/main.py` | Punctul de pornire și bucla principală |
+| `src/model/connect4.py` | Motorul jocului: mutări, detectarea victoriei și a remizei, clonarea stării |
+| `src/model/mcts.py` | Clasa `Node`, selecția UCT, expansiunea, construirea arborelui și funcția `search()` |
+| `src/model/mcts_helpers.py` | Simularea aleatoare și backpropagation |
+| `src/model/session.py` | Partida om vs AI: setările, rândul la mutare, rularea AI-ului în fundal |
+| `src/view/game_view.py` | Tabla, panoul de setări și animația pieselor |
+| `src/view/tree_view.py` | Arborele căutării MCTS |
+| `src/view/canvas.py`, `src/view/theme.py` | Desenarea la orice rezoluție; dimensiuni și culori |
+| `src/controller/game_controller.py` | Transformă click-urile și tastele în acțiuni și decide când mută AI-ul |
 | `tests/` | Teste unitare |
 
 ## Instalare
@@ -42,7 +53,7 @@ pip install -r requirements.txt
 ## Rularea jocului
 
 ```bash
-python src/gui.py
+python src/main.py
 ```
 
 Jocul se deschide pe tot ecranul; pentru ieșire, apasă Esc sau butonul „Ieșire”. Apasă pe o coloană pentru a plasa o piesă. În panoul din dreapta poți seta numărul de simulări, poți alege cine începe și poți porni un joc nou. După fiecare mutare a AI-ului, în dreapta apare arborele căutării, cu rata de victorie și vizitele pentru fiecare coloană.

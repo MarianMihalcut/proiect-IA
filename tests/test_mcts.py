@@ -1,8 +1,8 @@
 import random
 import unittest
-from connect4 import ConnectFour
-from mcts import Node, build_tree, search
-from mcts_helpers import backpropagate
+from model.connect4 import ConnectFour
+from model.mcts import Node, build_tree, search
+from model.mcts_helpers import backpropagate
 
 
 def game_after(moves):
