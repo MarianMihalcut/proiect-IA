@@ -38,6 +38,10 @@ class Node:
         """Returnează copilul cu cel mai mare scor UCT."""
         return max(self.children, key=lambda child: child.uct_score(c))
 
+    def most_visited_child(self) -> "Node":
+        """Returnează copilul explorat cel mai mult, adică mutarea recomandată."""
+        return max(self.children, key=lambda child: child.visits)
+
     def expand(self) -> "Node":
         """Adaugă în arbore un copil pentru o mutare neîncercată și îl returnează."""
         move = self.untried_moves.pop()
@@ -48,9 +52,9 @@ class Node:
         return child
 
 
-def search(state, n_simulations: int, c: float = math.sqrt(2)) -> int:
+def build_tree(state, n_simulations: int, c: float = math.sqrt(2)) -> Node:
     """
-    Rulează MCTS din `state` și returnează coloana cu cele mai multe vizite.
+    Rulează MCTS din `state` și returnează rădăcina arborelui construit.
     Starea primită nu este modificată.
     """
     if n_simulations < 1:
@@ -77,4 +81,9 @@ def search(state, n_simulations: int, c: float = math.sqrt(2)) -> int:
         # 4. Backpropagation
         backpropagate(node, winner, lambda n: n.player_just_moved)
 
-    return max(root.children, key=lambda child: child.visits).move
+    return root
+
+
+def search(state, n_simulations: int, c: float = math.sqrt(2)) -> int:
+    """Rulează MCTS din `state` și returnează coloana cu cele mai multe vizite."""
+    return build_tree(state, n_simulations, c).most_visited_child().move

@@ -10,7 +10,7 @@ Un joc de Connect Four (4 în linie) în care un om joacă împotriva calculator
 | 2 | Motorul jocului și arborele MCTS | Finalizată |
 | 3 | MCTS complet | Finalizată, cu un bug de corectat |
 | 4 | Interfața grafică | Finalizată |
-| 5 | Statistici și experimente | **Urmează** |
+| 5 | Statistici și experimente | **În lucru** |
 | 6 | Documentația | Neîncepută |
 | 7 | Ultimele corecturi și prezentarea | Neîncepută |
 
@@ -51,7 +51,7 @@ Un joc de Connect Four (4 în linie) în care un om joacă împotriva calculator
 
 | Vlad | Marian |
 |---|---|
-| ⬜ Panou cu vizitele și rata de victorie pentru fiecare coloană, la fiecare mutare a AI-ului | ⬜ Experimente AI vs AI cu 50 / 200 / 1000 / 5000 de simulări: ratele de victorie și timpul pe mutare, exportate în tabele |
+| ✅ Panou cu arborele căutării: vizitele și rata de victorie pentru fiecare coloană, la fiecare mutare a AI-ului (`src/gui.py`) | ⬜ Experimente AI vs AI cu 50 / 200 / 1000 / 5000 de simulări: ratele de victorie și timpul pe mutare, exportate în tabele |
 | ⬜ Corectarea bug-urilor și capturi de ecran (comun) | ⬜ Corectarea bug-urilor și capturi de ecran (comun) |
 
 ## Săptămâna 6: Documentația (8–10 pagini)

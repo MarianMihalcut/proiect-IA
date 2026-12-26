@@ -1,7 +1,7 @@
 import random
 import unittest
 from connect4 import ConnectFour
-from mcts import Node, search
+from mcts import Node, build_tree, search
 from mcts_helpers import backpropagate
 
 
@@ -58,6 +58,11 @@ class TestSearch(unittest.TestCase):
     def test_blocks_immediate_loss(self):
         # P1 are 3 pe coloana 0; P2 trebuie să blocheze
         self.assertEqual(search(game_after([0, 1, 0, 1, 0]), 1000), 0)
+
+    def test_tree_counts_every_simulation(self):
+        root = build_tree(ConnectFour(), 200)
+        self.assertEqual(root.visits, 200)
+        self.assertEqual(sum(child.visits for child in root.children), 200)
 
     def test_does_not_modify_state(self):
         game = game_after([3])
