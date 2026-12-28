@@ -1,0 +1,5 @@
+Agent A,Agent B,Partide,Victorii A,Victorii B,Remize,Rata A (%),Rata B (%),Timp/mutare A (s),Timp/mutare B (s)
+MCTS(sim=200),Minimax(d=3),10,1,9,0,10.0,90.0,0.0144,0.0048
+MCTS(sim=1000),Minimax(d=4),10,2,8,0,20.0,80.0,0.0638,0.0159
+MCTS(sim=1000),Minimax(d=5),10,2,8,0,20.0,80.0,0.0653,0.0515
+MCTS(sim=5000),Minimax(d=5),10,7,3,0,70.0,30.0,0.3131,0.0435
