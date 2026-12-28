@@ -1,6 +1,6 @@
 # MCTS Connect Four: stadiul proiectului
 
-Un joc de Connect Four (4 în linie) în care un om joacă împotriva calculatorului. Calculatorul își alege mutările cu algoritmul Monte Carlo Tree Search (MCTS). Urmează să fie adăugat și algoritmul minimax, pentru a compara rezultatele celor doi algoritmi. Proiectul este realizat de Vlad și Marian.
+Un joc de Connect Four (4 în linie) în care un om joacă împotriva calculatorului. Calculatorul își alege mutările cu unul dintre cei doi algoritmi implementați, Monte Carlo Tree Search (MCTS) sau minimax, ale căror rezultate vor fi comparate. Proiectul este realizat de Vlad și Marian.
 
 ## Privire de ansamblu
 
@@ -55,7 +55,7 @@ Pașii pentru minimax sunt descriși în [MINIMAX_PLAN.md](MINIMAX_PLAN.md).
 |---|---|
 | ✅ `src/view/tree_view.py`: panou cu arborele căutării MCTS, cu vizitele și rata de victorie pentru fiecare coloană | ⬜ `src/experiments.py`: script pentru meciuri AI vs AI |
 | ✅ `src/model/minimax.py`: algoritmul minimax cu retezare alfa-beta, cu teste | ⬜ Experimentele MCTS cu 50 / 200 / 1000 / 5000 de simulări |
-| ⬜ Integrarea minimax în interfață: alegerea algoritmului și a adâncimii de căutare | ⬜ Experimentele MCTS vs minimax: ratele de victorie și timpul pe mutare, exportate în tabele |
+| ✅ Integrarea minimax în interfață: alegerea algoritmului și a adâncimii de căutare | ⬜ Experimentele MCTS vs minimax: ratele de victorie și timpul pe mutare, exportate în tabele |
 | ⬜ Corectarea bug-urilor și capturi de ecran (comun) | ⬜ Corectarea bug-urilor și capturi de ecran (comun) |
 
 ## Săptămâna 6: Documentația (8–10 pagini)

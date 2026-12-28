@@ -12,8 +12,10 @@ pygame = pytest.importorskip("pygame")
 from model.connect4 import ConnectFour
 from controller.game_controller import GameController
 from model.mcts import Node, build_tree
-from model.session import MAX_SIMULATIONS
+from model.minimax import WIN_SCORE
+from model.session import DEFAULT_LIMITS, MAX_LIMITS, MCTS, MINIMAX
 from view.theme import CELL
+from view.scores_view import ScoresView, score_label
 from view.tree_view import TreeView
 
 
@@ -99,18 +101,18 @@ class TestGui(unittest.TestCase):
             for _ in range(5):
                 self.app.update(1 / 60)
         self.assertEqual(self.app.session.game.moves_played, 0)
-        self.assertIsNone(self.app.view.tree_view)
+        self.assertIsNone(self.app.view.analysis)
         self.assertTrue(self.app.view.can_move())
 
     def test_tree_appears_after_ai_move_and_clears_on_restart(self):
-        self.assertIsNone(self.app.view.tree_view)
+        self.assertIsNone(self.app.view.analysis)
         for simulations in ("1", "300"):  # arbore cu un singur nod, apoi unul complet
             self.app.view.input_text = simulations
             click_column(self.app, 3)
             settle(self.app)
-            self.assertIsNotNone(self.app.view.tree_view)
+            self.assertIsNotNone(self.app.view.analysis)
         click(self.app, self.app.view.new_game_rect.center)
-        self.assertIsNone(self.app.view.tree_view)
+        self.assertIsNone(self.app.view.analysis)
 
     def test_tree_view_shows_node_statistics(self):
         root = build_tree(ConnectFour(), 100)
@@ -119,18 +121,51 @@ class TestGui(unittest.TestCase):
             self.assertEqual(shown["visits"], child.visits)
             self.assertAlmostEqual(shown["win_rate"], child.wins / child.visits)
 
+    def test_game_against_minimax(self):
+        click(self.app, self.app.view.minimax_rect.center)
+        for col in (0, 0, 0):
+            click_column(self.app, col)
+            settle(self.app)
+        # Omul are 3 pe coloana 0, iar minimax a blocat deasupra lor
+        self.assertEqual(self.app.session.game.board[2][0], ConnectFour.PLAYER_2)
+        self.assertEqual(self.app.session.last_search[:2], (MINIMAX, DEFAULT_LIMITS[MINIMAX]))
+        self.assertIsInstance(self.app.view.analysis, ScoresView)
+        self.assertEqual(self.app.view.analysis.move, 0)
+
+    def test_each_algorithm_keeps_its_own_limit(self):
+        view, session = self.app.view, self.app.session
+        click(self.app, view.minimax_rect.center)  # preia și "20" pentru MCTS
+        self.assertEqual(view.input_text, str(DEFAULT_LIMITS[MINIMAX]))
+        click(self.app, view.input_rect.center)
+        view.input_text = "99"
+        click(self.app, view.mcts_rect.center)
+        self.assertEqual(view.input_text, "20")
+        self.assertEqual(session.limits, {MCTS: 20, MINIMAX: MAX_LIMITS[MINIMAX]})
+
+    def test_switching_algorithm_during_a_game(self):
+        for rect, view_type in ((self.app.view.minimax_rect, ScoresView),
+                                (self.app.view.mcts_rect, TreeView)):
+            click(self.app, rect.center)
+            click_column(self.app, 3)
+            settle(self.app)
+            self.assertIsInstance(self.app.view.analysis, view_type)
+
+    def test_score_labels(self):
+        labels = [score_label(s) for s in (7, 0, -4, WIN_SCORE, -WIN_SCORE - 3)]
+        self.assertEqual(labels, ["+7", "0", "-4", "câștigă", "pierde"])
+
     def test_quit_button(self):
         pygame.event.clear()
         click(self.app, self.app.view.quit_rect.center)
         self.assertTrue(pygame.event.peek(pygame.QUIT))
 
     def test_simulations_field(self):
-        for text, expected in (("250", 250), ("0", 1), ("999999", MAX_SIMULATIONS), ("a", MAX_SIMULATIONS)):
+        for text, expected in (("250", 250), ("0", 1), ("999999", MAX_LIMITS[MCTS]), ("a", MAX_LIMITS[MCTS])):
             click(self.app, self.app.view.input_rect.center)
             self.app.view.input_text = ""
             type_text(self.app, text)
             type_text(self.app, "\r")
-            self.assertEqual(self.app.session.simulations, expected)
+            self.assertEqual(self.app.session.limit, expected)
             self.assertEqual(self.app.view.input_text, str(expected))
 
 

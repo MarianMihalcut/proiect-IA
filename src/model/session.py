@@ -1,22 +1,56 @@
 import queue
 import threading
 import time
+from dataclasses import dataclass
 
 from model.connect4 import ConnectFour
-from model.mcts import build_tree
+from model.mcts import Node, build_tree
+from model.minimax import score_moves
 
-DEFAULT_SIMULATIONS = 1000
-MAX_SIMULATIONS = 100_000  # fiecare simulare poate adăuga un nod în memorie
+MCTS = "MCTS"
+MINIMAX = "Minimax"
+
+DEFAULT_LIMITS = {MCTS: 1000, MINIMAX: 5}  # simulări, respectiv adâncime
+MAX_LIMITS = {
+    MCTS: 100_000,  # fiecare simulare poate adăuga un nod în memorie
+    MINIMAX: 8,  # peste 8, o mutare poate dura multe secunde
+}
+
+
+@dataclass
+class SearchResult:
+    """Rezultatul unei căutări: mutarea și datele pe care le afișează interfața."""
+
+    algorithm: str
+    limit: int  # numărul de simulări sau adâncimea
+    move: int
+    seconds: float
+    root: Node | None = None  # doar pentru MCTS
+    scores: dict[int, float] | None = None  # doar pentru minimax: coloană -> scor
+
+
+def run_search(algorithm: str, state, limit: int) -> SearchResult:
+    """Alege mutarea cu algoritmul cerut."""
+    start = time.perf_counter()
+    if algorithm == MCTS:
+        root = build_tree(state, limit)
+        move = root.most_visited_child().move
+        return SearchResult(algorithm, limit, move, time.perf_counter() - start, root=root)
+
+    scores = score_moves(state, limit)
+    move = max(scores, key=scores.get)  # la egalitate, prima: cea mai apropiată de centru
+    return SearchResult(algorithm, limit, move, time.perf_counter() - start, scores=scores)
 
 
 class GameSession:
     """
     O partidă om vs AI și setările ei. Nu știe nimic despre interfața grafică.
-    Căutarea MCTS rulează într-un fir separat, ca fereastra să nu se blocheze.
+    Căutarea rulează într-un fir separat, ca fereastra să nu se blocheze.
     """
 
     def __init__(self):
-        self.simulations = DEFAULT_SIMULATIONS
+        self.algorithm = MCTS
+        self.limits = dict(DEFAULT_LIMITS)  # fiecare algoritm își păstrează valoarea
         self.human_starts = True
         self.new_game()
 
@@ -24,14 +58,19 @@ class GameSession:
         """Pregătește o partidă nouă cu setările curente."""
         self.game = ConnectFour()
         self.human = ConnectFour.PLAYER_1 if self.human_starts else ConnectFour.PLAYER_2
-        self.last_search = None  # (număr de simulări, secunde)
+        self.last_search = None  # (algoritm, limită, secunde)
         self.ai_thinking = False
         # O coadă nouă la fiecare partidă: rezultatul unei căutări pornite
         # înainte de restart ajunge în coada veche și este ignorat.
         self.ai_results = queue.Queue()
 
-    def set_simulations(self, value: int) -> None:
-        self.simulations = min(max(value, 1), MAX_SIMULATIONS)
+    @property
+    def limit(self) -> int:
+        """Numărul de simulări sau adâncimea, în funcție de algoritmul ales."""
+        return self.limits[self.algorithm]
+
+    def set_limit(self, value: int) -> None:
+        self.limits[self.algorithm] = min(max(value, 1), MAX_LIMITS[self.algorithm])
 
     def is_human_turn(self) -> bool:
         return not self.game.is_terminal() and self.game.current_player() == self.human
@@ -44,26 +83,25 @@ class GameSession:
         self.ai_thinking = True
         threading.Thread(
             target=self._run_ai,
-            args=(self.game.clone(), self.simulations, self.ai_results),
+            args=(self.algorithm, self.game.clone(), self.limit, self.ai_results),
             daemon=True,  # închiderea ferestrei nu așteaptă căutarea
         ).start()
 
     @staticmethod
-    def _run_ai(state, n_simulations, results) -> None:
+    def _run_ai(algorithm, state, limit, results) -> None:
         """Rulează în firul AI-ului; comunică doar prin coadă."""
-        start = time.perf_counter()
-        root = build_tree(state, n_simulations)
-        results.put((root, n_simulations, time.perf_counter() - start))
+        results.put(run_search(algorithm, state, limit))
 
-    def take_ai_result(self):
-        """Returnează rădăcina arborelui dacă AI-ul a terminat, altfel None."""
+    def take_ai_result(self) -> SearchResult | None:
+        """Returnează rezultatul căutării dacă AI-ul a terminat, altfel None."""
         try:
-            root, n_simulations, seconds = self.ai_results.get_nowait()
+            result = self.ai_results.get_nowait()
         except queue.Empty:
             return None
         self.ai_thinking = False
-        self.last_search = (n_simulations, seconds)
-        return root
+        # Nu păstrăm și arborele, care ocupă multă memorie
+        self.last_search = (result.algorithm, result.limit, result.seconds)
+        return result
 
     def winning_cells(self) -> list[tuple[int, int]]:
         """Returnează celulele liniei câștigătoare sau o listă goală."""

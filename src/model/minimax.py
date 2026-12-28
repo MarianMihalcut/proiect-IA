@@ -99,6 +99,18 @@ def next_states(state):
             yield next_state
 
 
+def score_moves(state, depth: int) -> dict[int, float]:
+    """
+    Returnează scorul exact al fiecărei coloane legale, din centru spre margini.
+    Mai lentă decât minimax_search(), pentru că nu retează între coloane.
+    """
+    player = state.current_player()
+    return {
+        next_state.last_move[1]: minimax(next_state, depth - 1, -math.inf, math.inf, player)
+        for next_state in next_states(state)
+    }
+
+
 def minimax_search(state, depth: int) -> int:
     """
     Caută cu `depth` mutări înainte și returnează cea mai bună coloană.

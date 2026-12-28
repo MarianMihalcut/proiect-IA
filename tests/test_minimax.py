@@ -2,7 +2,7 @@ import math
 import random
 import unittest
 from model.connect4 import ConnectFour
-from model.minimax import LINES, WIN_SCORE, evaluate, minimax, minimax_search
+from model.minimax import LINES, WIN_SCORE, evaluate, minimax, minimax_search, score_moves
 
 P1, P2 = ConnectFour.PLAYER_1, ConnectFour.PLAYER_2
 
@@ -80,6 +80,18 @@ class TestMinimax(unittest.TestCase):
             chosen = game.clone()
             chosen.play(minimax_search(game, 3))
             self.assertEqual(plain_minimax(chosen, 2, player), plain_minimax(game, 3, player))
+
+    def test_score_moves_gives_exact_scores_and_the_same_move(self):
+        rng = random.Random(4)
+        for _ in range(25):
+            game = random_position(rng, rng.randrange(30))
+            scores = score_moves(game, 3)
+            self.assertEqual(sorted(scores), game.get_legal_moves())
+            for move, score in scores.items():
+                child = game.clone()
+                child.play(move)
+                self.assertEqual(score, plain_minimax(child, 2, game.current_player()))
+            self.assertEqual(max(scores, key=scores.get), minimax_search(game, 3))
 
     def test_takes_immediate_win(self):
         for depth in (1, 2, 5):  # și la adâncime mare alege victoria cea mai rapidă
