@@ -28,13 +28,13 @@ Un joc de Connect Four (4 în linie) în care un om joacă împotriva calculator
 
 | Vlad | Marian |
 |---|---|
-| ✅ `src/model/mcts.py`: clasa `Node`, selecția UCT și expansiunea, cu teste | ✅ `src/model/connect4.py`: motorul jocului, cu teste |
+| ✅ `src/model/mcts/node.py`: clasa `Node`, selecția UCT și expansiunea, cu teste | ✅ `src/model/connect4.py`: motorul jocului, cu teste |
 
 ## Săptămâna 3: MCTS complet
 
 | Vlad | Marian |
 |---|---|
-| ✅ `src/model/mcts.py`: funcția `search(state, n_simulations)`, care alege mutarea AI-ului, cu teste | ✅ `src/model/mcts_helpers.py`: simularea aleatoare (rollout) și backpropagation, cu teste |
+| ✅ `src/model/mcts/tree.py`: funcția `search(state, n_simulations)`, care alege mutarea AI-ului, cu teste | ✅ `src/model/mcts/random_playout.py` și `backpropagation.py`: simularea aleatoare și actualizarea arborelui, cu teste |
 | | ⬜ Corectarea bug-ului din backpropagation, descris mai jos |
 
 **Bug-ul:** după o mutare câștigătoare, `play()` nu schimbă jucătorul curent, dar `backpropagate()` presupune că l-a schimbat, așa că nodul câștigător primește 0 puncte în loc de 1. AI-ul nu este afectat, deoarece `search()` îi transmite lui `backpropagate()` cine a făcut fiecare mutare. Pentru corectare, `play()` trebuie să schimbe jucătorul de fiecare dată și trebuie adăugat un test care pornește backpropagation dintr-o poziție câștigată.
@@ -54,9 +54,9 @@ Pașii pentru minimax sunt descriși în [MINIMAX_PLAN.md](MINIMAX_PLAN.md).
 | Vlad | Marian |
 |---|---|
 | ✅ `src/view/tree_view.py`: panou cu arborele căutării MCTS, cu vizitele și rata de victorie pentru fiecare coloană | ⬜ `src/experiments.py`: script pentru meciuri AI vs AI |
-| ✅ `src/model/minimax.py`: algoritmul minimax cu retezare alfa-beta, cu teste | ⬜ Experimentele MCTS cu 50 / 200 / 1000 / 5000 de simulări |
+| ✅ `src/model/minimax/`: algoritmul minimax cu retezare alfa-beta, cu teste | ⬜ Experimentele MCTS cu 50 / 200 / 1000 / 5000 de simulări |
 | ✅ Integrarea minimax în interfață: alegerea algoritmului și a adâncimii de căutare | ⬜ Experimentele MCTS vs minimax: ratele de victorie și timpul pe mutare, exportate în tabele |
-| ⬜ Corectarea bug-urilor și capturi de ecran (comun) | ⬜ Corectarea bug-urilor și capturi de ecran (comun) |
+| ⬜ Corectarea bug-urilor (comun) | ⬜ Corectarea bug-urilor (comun) |
 
 ## Săptămâna 6: Documentația (8–10 pagini)
 
@@ -65,6 +65,7 @@ Pașii pentru minimax sunt descriși în [MINIMAX_PLAN.md](MINIMAX_PLAN.md).
 | ⬜ Aspectele teoretice despre MCTS, modalitatea de rezolvare, listările de cod MCTS | ⬜ Descrierea problemei, aspectele teoretice despre minimax, listările de cod pentru minimax și motorul jocului |
 | ⬜ Listările de cod pentru interfața grafică | ⬜ Rezultatele experimentelor MCTS cu numere diferite de simulări |
 | ⬜ Compararea MCTS cu minimax: tabele și comentarii (comun) | ⬜ Compararea MCTS cu minimax: tabele și comentarii (comun) |
+| ⬜ Capturi de ecran din joc (comun) | ⬜ Capturi de ecran din joc (comun) |
 | ⬜ Concluzii, bibliografie, lista cu ce a lucrat fiecare (comun) | ⬜ Concluzii, bibliografie, lista cu ce a lucrat fiecare (comun) |
 | ⬜ Încărcarea pe Moodle (comun) | ⬜ Încărcarea pe Moodle (comun) |
 

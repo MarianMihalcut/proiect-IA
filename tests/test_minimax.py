@@ -2,8 +2,9 @@ import math
 import random
 import unittest
 from model.connect4 import ConnectFour
+from model.minimax.evaluation import LINES
 from model.minimax import (
-    LINES, WIN_SCORE, best_path, evaluate, minimax, minimax_search, score_moves,
+    WIN_SCORE, best_path, evaluate, minimax, minimax_search, score_moves,
 )
 
 P1, P2 = ConnectFour.PLAYER_1, ConnectFour.PLAYER_2
