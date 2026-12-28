@@ -70,5 +70,24 @@ class TestMCTSHelpers(unittest.TestCase):
         self.assertEqual(root.visits, 1)
         self.assertEqual(root.wins, 0.5)
 
+    def test_backpropagate_from_winning_position(self):
+        s0 = ConnectFour()
+        # P1 castiga pe coloana 0 (4 piese verticale)
+        for _ in range(3):
+            s0.play(0)
+            s0.play(1)
+        root = MockNode(s0)
+
+        s1 = s0.clone()
+        s1.play(0)  # mutare castigatoare pentru P1
+        winning_node = MockNode(s1, parent=root)
+
+        backpropagate(winning_node, winner=s1.winner())
+
+        self.assertEqual(winning_node.wins, 1.0)
+        self.assertEqual(winning_node.visits, 1)
+        self.assertEqual(root.wins, 0.0)
+        self.assertEqual(root.visits, 1)
+
 if __name__=='__main__':
     unittest.main()
