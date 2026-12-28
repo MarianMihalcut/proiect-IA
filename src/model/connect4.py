@@ -48,10 +48,10 @@ class ConnectFour:
         #verificam victoria doar in jurul ultimei piese plasate
         if self._check_win_from(target_row, move, self._current_player):
             self._winner = self._current_player
-        else:
-            self._current_player = (
-                self.PLAYER_2 if self._current_player == self.PLAYER_1 else self.PLAYER_1
-            )
+
+        self._current_player = (
+            self.PLAYER_2 if self._current_player == self.PLAYER_1 else self.PLAYER_1
+        )
 
     def _check_win_from(self, row: int, col: int, player: int) -> bool:
         """Verifică 4 piese consecutive ale lui `player` trecând prin (row, col)."""
