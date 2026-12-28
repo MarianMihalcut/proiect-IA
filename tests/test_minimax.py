@@ -2,7 +2,9 @@ import math
 import random
 import unittest
 from model.connect4 import ConnectFour
-from model.minimax import LINES, WIN_SCORE, evaluate, minimax, minimax_search, score_moves
+from model.minimax import (
+    LINES, WIN_SCORE, best_path, evaluate, minimax, minimax_search, score_moves,
+)
 
 P1, P2 = ConnectFour.PLAYER_1, ConnectFour.PLAYER_2
 
@@ -85,13 +87,37 @@ class TestMinimax(unittest.TestCase):
         rng = random.Random(4)
         for _ in range(25):
             game = random_position(rng, rng.randrange(30))
-            scores = score_moves(game, 3)
+            scores = score_moves(game, 3, game.current_player())
             self.assertEqual(sorted(scores), game.get_legal_moves())
             for move, score in scores.items():
                 child = game.clone()
                 child.play(move)
                 self.assertEqual(score, plain_minimax(child, 2, game.current_player()))
             self.assertEqual(max(scores, key=scores.get), minimax_search(game, 3))
+
+    def test_best_path_carries_the_same_score_to_the_top(self):
+        rng = random.Random(5)
+        for _ in range(25):
+            game = random_position(rng, rng.randrange(35))
+            player = game.current_player()
+            levels = best_path(game, 4)
+            self.assertEqual(levels[0].best_move, minimax_search(game, 4))
+
+            end = game.clone()
+            for level in levels:
+                self.assertEqual(level.player, end.current_player())
+                self.assertEqual(level.scores[level.best_move],
+                                 levels[0].scores[levels[0].best_move])
+                end.play(level.best_move)
+            # Drumul se oprește la adâncimea maximă sau la finalul jocului,
+            # iar scorul lui este chiar scorul ultimei poziții
+            self.assertTrue(len(levels) == 4 or end.is_terminal())
+            self.assertEqual(plain_minimax(end, 4 - len(levels), player),
+                             levels[0].scores[levels[0].best_move])
+
+    def test_path_stops_at_a_win(self):
+        levels = best_path(game_after([0, 1, 0, 1, 0, 1]), 5)
+        self.assertEqual([level.best_move for level in levels], [0])
 
     def test_takes_immediate_win(self):
         for depth in (1, 2, 5):  # și la adâncime mare alege victoria cea mai rapidă

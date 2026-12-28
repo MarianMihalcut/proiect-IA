@@ -15,7 +15,7 @@ from model.mcts import Node, build_tree
 from model.minimax import WIN_SCORE
 from model.session import DEFAULT_LIMITS, MAX_LIMITS, MCTS, MINIMAX
 from view.theme import CELL
-from view.scores_view import ScoresView, score_label
+from view.minimax_view import MinimaxView, score_label
 from view.tree_view import TreeView
 
 
@@ -129,8 +129,8 @@ class TestGui(unittest.TestCase):
         # Omul are 3 pe coloana 0, iar minimax a blocat deasupra lor
         self.assertEqual(self.app.session.game.board[2][0], ConnectFour.PLAYER_2)
         self.assertEqual(self.app.session.last_search[:2], (MINIMAX, DEFAULT_LIMITS[MINIMAX]))
-        self.assertIsInstance(self.app.view.analysis, ScoresView)
-        self.assertEqual(self.app.view.analysis.move, 0)
+        self.assertIsInstance(self.app.view.analysis, MinimaxView)
+        self.assertEqual(self.app.view.analysis.levels[0].best_move, 0)
 
     def test_each_algorithm_keeps_its_own_limit(self):
         view, session = self.app.view, self.app.session
@@ -143,12 +143,24 @@ class TestGui(unittest.TestCase):
         self.assertEqual(session.limits, {MCTS: 20, MINIMAX: MAX_LIMITS[MINIMAX]})
 
     def test_switching_algorithm_during_a_game(self):
-        for rect, view_type in ((self.app.view.minimax_rect, ScoresView),
+        for rect, view_type in ((self.app.view.minimax_rect, MinimaxView),
                                 (self.app.view.mcts_rect, TreeView)):
             click(self.app, rect.center)
             click_column(self.app, 3)
             settle(self.app)
             self.assertIsInstance(self.app.view.analysis, view_type)
+
+    def test_minimax_tree_at_every_depth(self):
+        view, session = self.app.view, self.app.session
+        click(self.app, view.minimax_rect.center)
+        for depth in (1, 2, 6):
+            click(self.app, view.new_game_rect.center)
+            click(self.app, view.input_rect.center)
+            view.input_text = str(depth)
+            click_column(self.app, 3)
+            settle(self.app)
+            movers = [level.player == session.human for level in view.analysis.levels]
+            self.assertEqual(movers, [i % 2 == 1 for i in range(depth)])
 
     def test_score_labels(self):
         labels = [score_label(s) for s in (7, 0, -4, WIN_SCORE, -WIN_SCORE - 3)]

@@ -8,7 +8,7 @@ from view.theme import (
     FONT_STATUS, HEADER, HEIGHT, HOVER_Y, HUMAN_COLOR, MUTED, PANEL, PANEL_WIDTH, RADIUS,
     TEXT, TREE_WIDTH,
 )
-from view.scores_view import ScoresView
+from view.minimax_view import MinimaxView
 from view.tree_view import TreeView
 
 GRAVITY = 7000  # unități / s^2
@@ -58,13 +58,13 @@ class GameView:
         """Șterge de pe ecran tot ce ține de partida anterioară."""
         self.falling = None  # piesa în cădere: {"row", "col", "y", "speed"}
         self.winning_cells = []
-        self.analysis = None  # arborele MCTS sau scorurile minimax
+        self.analysis = None  # arborele MCTS sau cel minimax
 
     def show_analysis(self, result) -> None:
         if result.algorithm == MCTS:
             self.analysis = TreeView(result.root, self.session.human)
         else:
-            self.analysis = ScoresView(result)
+            self.analysis = MinimaxView(result, self.session.human)
 
     # --- Animația ---
 

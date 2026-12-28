@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from model.connect4 import ConnectFour
 from model.mcts import Node, build_tree
-from model.minimax import score_moves
+from model.minimax import Level, best_path
 
 MCTS = "MCTS"
 MINIMAX = "Minimax"
@@ -26,7 +26,7 @@ class SearchResult:
     move: int
     seconds: float
     root: Node | None = None  # doar pentru MCTS
-    scores: dict[int, float] | None = None  # doar pentru minimax: coloană -> scor
+    levels: list[Level] | None = None  # doar pentru minimax: drumul anticipat
 
 
 def run_search(algorithm: str, state, limit: int) -> SearchResult:
@@ -37,9 +37,9 @@ def run_search(algorithm: str, state, limit: int) -> SearchResult:
         move = root.most_visited_child().move
         return SearchResult(algorithm, limit, move, time.perf_counter() - start, root=root)
 
-    scores = score_moves(state, limit)
-    move = max(scores, key=scores.get)  # la egalitate, prima: cea mai apropiată de centru
-    return SearchResult(algorithm, limit, move, time.perf_counter() - start, scores=scores)
+    levels = best_path(state, limit)
+    move = levels[0].best_move
+    return SearchResult(algorithm, limit, move, time.perf_counter() - start, levels=levels)
 
 
 class GameSession:

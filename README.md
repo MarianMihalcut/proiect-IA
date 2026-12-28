@@ -45,7 +45,7 @@ Codul este organizat după modelul MVC (Model–View–Controller):
 | `src/model/session.py` | Partida om vs AI: setările, rândul la mutare, rularea AI-ului în fundal |
 | `src/view/game_view.py` | Tabla, panoul de setări și animația pieselor |
 | `src/view/tree_view.py` | Arborele căutării MCTS |
-| `src/view/scores_view.py` | Scorurile date de minimax fiecărei coloane |
+| `src/view/minimax_view.py` | Arborele minimax, de-a lungul drumului anticipat |
 | `src/view/canvas.py`, `src/view/theme.py` | Desenarea la orice rezoluție; dimensiuni și culori |
 | `src/controller/game_controller.py` | Transformă click-urile și tastele în acțiuni și decide când mută AI-ul |
 | `tests/` | Teste unitare |
@@ -66,7 +66,7 @@ pip install -r requirements.txt
 python src/main.py
 ```
 
-Jocul se deschide pe tot ecranul; pentru ieșire, apasă Esc sau butonul „Ieșire”. Apasă pe o coloană pentru a plasa o piesă. În panoul din dreapta poți alege algoritmul, poți seta numărul de simulări sau adâncimea, poți alege cine începe și poți porni un joc nou. După fiecare mutare a AI-ului, în dreapta apare analiza lui: arborele căutării pentru MCTS sau scorul fiecărei coloane pentru minimax.
+Jocul se deschide pe tot ecranul; pentru ieșire, apasă Esc sau butonul „Ieșire”. Apasă pe o coloană pentru a plasa o piesă. În panoul din dreapta poți alege algoritmul, poți seta numărul de simulări sau adâncimea, poți alege cine începe și poți porni un joc nou. După fiecare mutare a AI-ului, în dreapta apare analiza lui: arborele căutării pentru MCTS sau, pentru minimax, scorurile de pe fiecare nivel al drumului anticipat.
 
 ## Rularea testelor
 
