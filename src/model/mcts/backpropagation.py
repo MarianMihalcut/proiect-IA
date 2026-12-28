@@ -1,22 +1,3 @@
-import random
-
-# TODO: asteptare clasa Node
-
-def rollout(state) -> int | None:
-    """
-    Rulează o simulare aleatoare (playout) pornind de la o copie a lui `state`
-    până când jocul ajunge într-o stare terminală.
-    Returnează: câștigătorul (1 sau 2) sau None în caz de remiză.
-    """
-    sim_state = state.clone()
-
-    while not sim_state.is_terminal():
-        legal_moves = sim_state.get_legal_moves()
-        move = random.choice(legal_moves)
-        sim_state.play(move)
-
-    return sim_state.winner()
-
 def backpropagate(node, winner: int | None, state_player_getter=None) -> None:
     """
     Propagă rezultatul simulării din `node` până la rădăcină.
@@ -49,4 +30,3 @@ def backpropagate(node, winner: int | None, state_player_getter=None) -> None:
                 current.wins += 1.0
 
         current = current.parent
-

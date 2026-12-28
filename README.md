@@ -39,9 +39,13 @@ Codul este organizat după modelul MVC (Model–View–Controller):
 |---|---|
 | `src/main.py` | Punctul de pornire și bucla principală |
 | `src/model/connect4.py` | Motorul jocului: mutări, detectarea victoriei și a remizei, clonarea stării |
-| `src/model/mcts.py` | Clasa `Node`, selecția UCT, expansiunea, construirea arborelui și funcția `search()` |
-| `src/model/mcts_helpers.py` | Simularea aleatoare și backpropagation |
-| `src/model/minimax.py` | Funcția de evaluare și algoritmul minimax cu retezare alfa-beta |
+| `src/model/mcts/node.py` | Clasa `Node`: selecția UCT și expansiunea |
+| `src/model/mcts/random_playout.py` | Simularea aleatoare |
+| `src/model/mcts/backpropagation.py` | Actualizarea vizitelor și a victoriilor |
+| `src/model/mcts/tree.py` | Bucla MCTS: construirea arborelui și funcția `search()` |
+| `src/model/minimax/evaluation.py` | Scorul estimat al unei poziții neterminate |
+| `src/model/minimax/search.py` | Algoritmul minimax cu retezare alfa-beta |
+| `src/model/minimax/path.py` | Drumul anticipat și scorurile afișate în interfață |
 | `src/model/session.py` | Partida om vs AI: setările, rândul la mutare, rularea AI-ului în fundal |
 | `src/view/game_view.py` | Tabla, panoul de setări și animația pieselor |
 | `src/view/tree_view.py` | Arborele căutării MCTS |

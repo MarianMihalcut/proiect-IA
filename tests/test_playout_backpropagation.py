@@ -1,6 +1,7 @@
 import unittest
 from model.connect4 import ConnectFour
-from model.mcts_helpers import rollout, backpropagate
+from model.mcts.backpropagation import backpropagate
+from model.mcts.random_playout import random_playout
 
 class MockNode:
     def __init__(self, state, parent = None):
@@ -10,23 +11,23 @@ class MockNode:
         self.wins = 0.0
 
 class TestMCTSHelpers(unittest.TestCase):
-    def test_rollout_does_not_mutate_original_state(self):
+    def test_random_playout_does_not_mutate_original_state(self):
         game = ConnectFour()
         game.play(3)
         original_moves = game.moves_played
 
-        winner = rollout(game)
+        winner = random_playout(game)
 
         self.assertIn(winner, (ConnectFour.PLAYER_1, ConnectFour.PLAYER_2, None))
         self.assertEqual(game.moves_played, original_moves)
 
-    def test_rollout_from_terminal_state(self):
+    def test_random_playout_from_terminal_state(self):
         game = ConnectFour()
         for _ in range(3):
             game.play(0) #PLAYER1
             game.play(1) #PLAYER2
         game.play(0) #PLAYER1 castiga
-        self.assertEqual(rollout(game), ConnectFour.PLAYER_1)
+        self.assertEqual(random_playout(game), ConnectFour.PLAYER_1)
 
     def test_backpropagate_alternating_perspective(self):
         # Rădacina: urmeaza sa mute P1
