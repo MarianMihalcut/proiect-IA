@@ -54,6 +54,10 @@ Codul este organizat după modelul MVC (Model–View–Controller):
 | `src/controller/game_controller.py` | Transformă click-urile și tastele în acțiuni și decide când mută AI-ul |
 | `tests/` | Teste unitare |
 
+### Diagrama arhitecturii
+
+![Diagrama arhitecturii proiectului](MarianMihalcut-proiect-IA-diagram.png)
+
 ## Instalare
 
 Este necesar Python 3.10 sau mai nou. Din rădăcina proiectului:
