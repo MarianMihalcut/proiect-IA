@@ -1,13 +1,14 @@
 import pygame
 
 from model.connect4 import ConnectFour
-from model.session import MAX_SIMULATIONS
+from model.session import MAX_LIMITS, MCTS, MINIMAX
 from view.canvas import Canvas
 from view.theme import (
     ACCENT, AI_COLOR, BACKGROUND, BOARD, BOARD_WIDTH, BORDER, CELL, FONT, FONT_SMALL,
     FONT_STATUS, HEADER, HEIGHT, HOVER_Y, HUMAN_COLOR, MUTED, PANEL, PANEL_WIDTH, RADIUS,
     TEXT, TREE_WIDTH,
 )
+from view.minimax_view import MinimaxView
 from view.tree_view import TreeView
 
 GRAVITY = 7000  # unități / s^2
@@ -30,7 +31,7 @@ def make_board(scale) -> pygame.Surface:
 class GameView:
     """
     Desenează partida din `session` și ține starea care contează doar pe ecran:
-    animația piesei, textul din câmp și arborele afișat. Nu modifică jocul.
+    animația piesei, textul din câmp și analiza AI-ului. Nu modifică jocul.
     """
 
     def __init__(self, screen, session):
@@ -40,13 +41,16 @@ class GameView:
         self.board_surface = make_board(self.canvas.scale)
 
         x, width = BOARD_WIDTH + 30, PANEL_WIDTH - 60
-        self.input_rect = pygame.Rect(x, 330, width, 60)
-        self.human_rect = pygame.Rect(x, 505, width // 2 - 8, 60)
-        self.ai_rect = pygame.Rect(x + width // 2 + 8, 505, width // 2 - 8, 60)
-        self.new_game_rect = pygame.Rect(x, 630, width, 70)
+        half, right = width // 2 - 8, x + width // 2 + 8
+        self.mcts_rect = pygame.Rect(x, 275, half, 60)
+        self.minimax_rect = pygame.Rect(right, 275, half, 60)
+        self.input_rect = pygame.Rect(x, 415, width, 60)
+        self.human_rect = pygame.Rect(x, 585, half, 60)
+        self.ai_rect = pygame.Rect(right, 585, half, 60)
+        self.new_game_rect = pygame.Rect(x, 700, width, 70)
         self.quit_rect = pygame.Rect(x, 960, width, 60)
 
-        self.input_text = str(session.simulations)
+        self.input_text = str(session.limit)
         self.input_active = False
         self.reset()
 
@@ -54,10 +58,13 @@ class GameView:
         """Șterge de pe ecran tot ce ține de partida anterioară."""
         self.falling = None  # piesa în cădere: {"row", "col", "y", "speed"}
         self.winning_cells = []
-        self.tree_view = None  # arborele ultimei căutări
+        self.analysis = None  # arborele MCTS sau cel minimax
 
-    def show_tree(self, root) -> None:
-        self.tree_view = TreeView(root, self.session.human)
+    def show_analysis(self, result) -> None:
+        if result.algorithm == MCTS:
+            self.analysis = TreeView(result.root, self.session.human)
+        else:
+            self.analysis = MinimaxView(result, self.session.human)
 
     # --- Animația ---
 
@@ -143,33 +150,40 @@ class GameView:
             self.canvas.disc((x + 15, y), 15, color)
             text(label, FONT, TEXT, midleft=(x + 45, y))
 
-        text("Simulări pe mutare", FONT, TEXT, bottomleft=(x, 318))
+        algorithm = self.session.algorithm
+        text("Algoritm", FONT, TEXT, bottomleft=(x, 263))
+        self.draw_button(self.mcts_rect, MCTS, algorithm == MCTS)
+        self.draw_button(self.minimax_rect, MINIMAX, algorithm == MINIMAX)
+
+        label = "Simulări pe mutare" if algorithm == MCTS else "Adâncime (mutări înainte)"
+        text(label, FONT, TEXT, bottomleft=(x, 403))
         self.canvas.rect(self.input_rect, ACCENT if self.input_active else BORDER,
                          border=3, radius=10)
         cursor = "|" if self.input_active and pygame.time.get_ticks() % 1000 < 500 else ""
         text(self.input_text + cursor, FONT, TEXT, midleft=(x + 18, self.input_rect.centery))
-        text(f"între 1 și {MAX_SIMULATIONS}", FONT_SMALL, MUTED, topleft=(x, 400))
+        text(f"între 1 și {MAX_LIMITS[algorithm]}", FONT_SMALL, MUTED, topleft=(x, 483))
 
-        text("Cine începe jocul nou", FONT, TEXT, bottomleft=(x, 493))
+        text("Cine începe jocul nou", FONT, TEXT, bottomleft=(x, 573))
         self.draw_button(self.human_rect, "Tu", self.session.human_starts)
         self.draw_button(self.ai_rect, "AI", not self.session.human_starts)
         self.draw_button(self.new_game_rect, "Joc nou", True)
 
         if self.session.last_search:
-            simulations, seconds = self.session.last_search
-            text("Ultima mutare a AI-ului", FONT, TEXT, topleft=(x, 755))
-            text(f"{simulations} simulări în {seconds:.2f} s", FONT_SMALL, MUTED, topleft=(x, 793))
+            used, limit, seconds = self.session.last_search
+            effort = f"{limit} simulări" if used == MCTS else f"adâncime {limit}"
+            text("Ultima mutare a AI-ului", FONT, TEXT, topleft=(x, 815))
+            text(f"{effort} în {seconds:.2f} s", FONT_SMALL, MUTED, topleft=(x, 853))
         self.draw_button(self.quit_rect, "Ieșire (Esc)", False)
 
-    def draw_tree(self) -> None:
-        if self.tree_view is not None:
-            self.tree_view.draw(self.canvas)
+    def draw_analysis(self) -> None:
+        if self.analysis is not None:
+            self.analysis.draw(self.canvas)
         else:
-            self.canvas.text("Arborele apare după prima mutare a AI-ului", FONT_SMALL, MUTED,
+            self.canvas.text("Analiza apare după prima mutare a AI-ului", FONT_SMALL, MUTED,
                              center=(BOARD_WIDTH + PANEL_WIDTH + TREE_WIDTH // 2, HEIGHT // 2))
 
     def draw(self) -> None:
         self.screen.fill(BACKGROUND)
         self.draw_board()
         self.draw_panel()
-        self.draw_tree()
+        self.draw_analysis()

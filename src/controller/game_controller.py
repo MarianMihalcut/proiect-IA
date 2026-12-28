@@ -1,6 +1,6 @@
 import pygame
 
-from model.session import GameSession
+from model.session import MCTS, MINIMAX, GameSession
 from view.game_view import GameView
 
 
@@ -33,10 +33,10 @@ class GameController:
             if self.view.advance_drop(dt) and self.session.is_ai_turn():
                 self.session.start_ai()
         elif self.session.ai_thinking:
-            root = self.session.take_ai_result()
-            if root is not None:
-                self.view.show_tree(root)
-                self.play(root.most_visited_child().move)
+            result = self.session.take_ai_result()
+            if result is not None:
+                self.view.show_analysis(result)
+                self.play(result.move)
 
     # --- Evenimente ---
 
@@ -53,7 +53,11 @@ class GameController:
             return
         self.finish_input()
 
-        if view.human_rect.collidepoint(pos):
+        if view.mcts_rect.collidepoint(pos):
+            self.choose_algorithm(MCTS)
+        elif view.minimax_rect.collidepoint(pos):
+            self.choose_algorithm(MINIMAX)
+        elif view.human_rect.collidepoint(pos):
             self.session.human_starts = True
         elif view.ai_rect.collidepoint(pos):
             self.session.human_starts = False
@@ -66,6 +70,11 @@ class GameController:
             if col in self.session.game.get_legal_moves():
                 self.play(col)
 
+    def choose_algorithm(self, algorithm: str) -> None:
+        """Schimbă algoritmul începând cu următoarea mutare a AI-ului."""
+        self.session.algorithm = algorithm
+        self.view.input_text = str(self.session.limit)
+
     def handle_key(self, event) -> None:
         view = self.view
         if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
@@ -76,8 +85,8 @@ class GameController:
             view.input_text += event.unicode
 
     def finish_input(self) -> None:
-        """Validează numărul de simulări; un câmp gol păstrează valoarea veche."""
+        """Validează simulările sau adâncimea; un câmp gol păstrează valoarea veche."""
         self.view.input_active = False
         if self.view.input_text:
-            self.session.set_simulations(int(self.view.input_text))
-        self.view.input_text = str(self.session.simulations)
+            self.session.set_limit(int(self.view.input_text))
+        self.view.input_text = str(self.session.limit)

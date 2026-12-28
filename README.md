@@ -1,14 +1,16 @@
-# Connect Four cu Monte Carlo Tree Search
+# Connect Four cu MCTS și minimax
 
-Proiect pentru disciplina Inteligență Artificială: un joc de Connect Four (4 în linie) în care un om joacă împotriva calculatorului. Calculatorul își alege mutările cu algoritmul Monte Carlo Tree Search (MCTS).
+Proiect pentru disciplina Inteligență Artificială: un joc de Connect Four (4 în linie) în care un om joacă împotriva calculatorului. Calculatorul își alege mutările cu unul dintre doi algoritmi, la alegerea utilizatorului: Monte Carlo Tree Search (MCTS) sau minimax.
 
-> **Stadiu:** în lucru. Se poate juca împotriva calculatorului în interfața grafică. Urmează experimentele AI vs AI. Detalii în [PROGRESS.md](PROGRESS.md).
+> **Stadiu:** în lucru. Se poate juca împotriva calculatorului în interfața grafică. Urmează experimentele care compară cei doi algoritmi. Detalii în [PROGRESS.md](PROGRESS.md).
 
 ## Jocul
 
 Doi jucători plasează pe rând câte o piesă într-o tablă cu 7 coloane și 6 rânduri. Piesa cade pe cea mai de jos poziție liberă din coloana aleasă. Câștigă primul jucător care aliniază 4 piese pe orizontală, verticală sau diagonală. Dacă tabla se umple fără câștigător, jocul se termină la egalitate.
 
-## Algoritmul
+## Algoritmii
+
+### MCTS
 
 Pentru fiecare mutare, MCTS construiește un arbore de căutare repetând patru pași:
 
@@ -19,11 +21,17 @@ Pentru fiecare mutare, MCTS construiește un arbore de căutare repetând patru 
 
 La final se alege mutarea cu cele mai multe vizite. Utilizatorul poate seta numărul de simulări: în general, mai multe simulări înseamnă un joc mai bun, dar un timp de gândire mai lung.
 
+### Minimax
+
+Minimax calculează toate variantele cu un anumit număr de mutări înainte, presupunând că ambii jucători joacă optim: AI-ul alege scorul maxim, iar adversarul scorul minim. Pozițiile neterminate primesc un scor estimat, în funcție de grupurile de 4 celule care mai pot fi câștigate și de piesele din centru. Retezarea alfa-beta sare peste variantele care nu mai pot schimba rezultatul.
+
+Utilizatorul poate seta adâncimea de căutare, între 1 și 8 mutări înainte.
+
 ## Structura proiectului
 
 Codul este organizat după modelul MVC (Model–View–Controller):
 
-- **Model:** regulile jocului și algoritmul MCTS, fără nicio legătură cu interfața grafică.
+- **Model:** regulile jocului și cei doi algoritmi, fără nicio legătură cu interfața grafică.
 - **View:** tot ce se vede pe ecran; citește modelul, dar nu îl modifică.
 - **Controller:** leagă acțiunile utilizatorului de model și de interfață.
 
@@ -33,9 +41,11 @@ Codul este organizat după modelul MVC (Model–View–Controller):
 | `src/model/connect4.py` | Motorul jocului: mutări, detectarea victoriei și a remizei, clonarea stării |
 | `src/model/mcts.py` | Clasa `Node`, selecția UCT, expansiunea, construirea arborelui și funcția `search()` |
 | `src/model/mcts_helpers.py` | Simularea aleatoare și backpropagation |
+| `src/model/minimax.py` | Funcția de evaluare și algoritmul minimax cu retezare alfa-beta |
 | `src/model/session.py` | Partida om vs AI: setările, rândul la mutare, rularea AI-ului în fundal |
 | `src/view/game_view.py` | Tabla, panoul de setări și animația pieselor |
 | `src/view/tree_view.py` | Arborele căutării MCTS |
+| `src/view/minimax_view.py` | Arborele minimax, de-a lungul drumului anticipat |
 | `src/view/canvas.py`, `src/view/theme.py` | Desenarea la orice rezoluție; dimensiuni și culori |
 | `src/controller/game_controller.py` | Transformă click-urile și tastele în acțiuni și decide când mută AI-ul |
 | `tests/` | Teste unitare |
@@ -56,7 +66,7 @@ pip install -r requirements.txt
 python src/main.py
 ```
 
-Jocul se deschide pe tot ecranul; pentru ieșire, apasă Esc sau butonul „Ieșire”. Apasă pe o coloană pentru a plasa o piesă. În panoul din dreapta poți seta numărul de simulări, poți alege cine începe și poți porni un joc nou. După fiecare mutare a AI-ului, în dreapta apare arborele căutării, cu rata de victorie și vizitele pentru fiecare coloană.
+Jocul se deschide pe tot ecranul; pentru ieșire, apasă Esc sau butonul „Ieșire”. Apasă pe o coloană pentru a plasa o piesă. În panoul din dreapta poți alege algoritmul, poți seta numărul de simulări sau adâncimea, poți alege cine începe și poți porni un joc nou. După fiecare mutare a AI-ului, în dreapta apare analiza lui: arborele căutării pentru MCTS sau, pentru minimax, scorurile de pe fiecare nivel al drumului anticipat.
 
 ## Rularea testelor
 

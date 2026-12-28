@@ -14,6 +14,7 @@ TREE_WIDTH = WIDTH - BOARD_WIDTH - PANEL_WIDTH
 HEADER = 220  # zona de deasupra tablei, unde apare piesa înainte de mutare
 HOVER_Y = HEADER - CELL // 2 - 5
 
+FONT_LABEL = 18
 FONT_SMALL = 21
 FONT = 26
 FONT_STATUS = 31
