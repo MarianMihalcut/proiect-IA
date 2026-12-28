@@ -1,6 +1,6 @@
 # MCTS Connect Four: stadiul proiectului
 
-Un joc de Connect Four (4 în linie) în care un om joacă împotriva calculatorului. Calculatorul își alege mutările cu algoritmul Monte Carlo Tree Search (MCTS). Proiectul este realizat de Vlad și Marian.
+Un joc de Connect Four (4 în linie) în care un om joacă împotriva calculatorului. Calculatorul își alege mutările cu algoritmul Monte Carlo Tree Search (MCTS). Urmează să fie adăugat și algoritmul minimax, pentru a compara rezultatele celor doi algoritmi. Proiectul este realizat de Vlad și Marian.
 
 ## Privire de ansamblu
 
@@ -10,7 +10,7 @@ Un joc de Connect Four (4 în linie) în care un om joacă împotriva calculator
 | 2 | Motorul jocului și arborele MCTS | Finalizată |
 | 3 | MCTS complet | Finalizată, cu un bug de corectat |
 | 4 | Interfața grafică | Finalizată |
-| 5 | Statistici și experimente | **În lucru** |
+| 5 | Minimax și compararea algoritmilor | **În lucru** |
 | 6 | Documentația | Neîncepută |
 | 7 | Ultimele corecturi și prezentarea | Neîncepută |
 
@@ -47,18 +47,24 @@ Un joc de Connect Four (4 în linie) în care un om joacă împotriva calculator
 | ✅ Câmpul pentru numărul de simulări, alegerea jucătorului care începe, restart | |
 | ✅ Rularea AI-ului într-un fir de execuție separat, ca fereastra să nu se blocheze | |
 
-## Săptămâna 5: Statistici și experimente
+## Săptămâna 5: Minimax și compararea algoritmilor
+
+Pașii pentru minimax sunt descriși în [MINIMAX_PLAN.md](MINIMAX_PLAN.md).
 
 | Vlad | Marian |
 |---|---|
-| ✅ Panou cu arborele căutării: vizitele și rata de victorie pentru fiecare coloană, la fiecare mutare a AI-ului (`src/view/tree_view.py`) | ⬜ Experimente AI vs AI cu 50 / 200 / 1000 / 5000 de simulări: ratele de victorie și timpul pe mutare, exportate în tabele |
+| ✅ `src/view/tree_view.py`: panou cu arborele căutării MCTS, cu vizitele și rata de victorie pentru fiecare coloană | ⬜ `src/experiments.py`: script pentru meciuri AI vs AI |
+| ✅ `src/model/minimax.py`: algoritmul minimax cu retezare alfa-beta, cu teste | ⬜ Experimentele MCTS cu 50 / 200 / 1000 / 5000 de simulări |
+| ⬜ Integrarea minimax în interfață: alegerea algoritmului și a adâncimii de căutare | ⬜ Experimentele MCTS vs minimax: ratele de victorie și timpul pe mutare, exportate în tabele |
 | ⬜ Corectarea bug-urilor și capturi de ecran (comun) | ⬜ Corectarea bug-urilor și capturi de ecran (comun) |
 
 ## Săptămâna 6: Documentația (8–10 pagini)
 
 | Vlad | Marian |
 |---|---|
-| ⬜ Aspectele teoretice despre MCTS, modalitatea de rezolvare, listările de cod MCTS | ⬜ Descrierea problemei, rezultatele, listările de cod pentru GUI și motorul jocului |
+| ⬜ Aspectele teoretice despre MCTS, modalitatea de rezolvare, listările de cod MCTS | ⬜ Descrierea problemei, aspectele teoretice despre minimax, listările de cod pentru minimax și motorul jocului |
+| ⬜ Listările de cod pentru interfața grafică | ⬜ Rezultatele experimentelor MCTS cu numere diferite de simulări |
+| ⬜ Compararea MCTS cu minimax: tabele și comentarii (comun) | ⬜ Compararea MCTS cu minimax: tabele și comentarii (comun) |
 | ⬜ Concluzii, bibliografie, lista cu ce a lucrat fiecare (comun) | ⬜ Concluzii, bibliografie, lista cu ce a lucrat fiecare (comun) |
 | ⬜ Încărcarea pe Moodle (comun) | ⬜ Încărcarea pe Moodle (comun) |
 
@@ -67,5 +73,5 @@ Un joc de Connect Four (4 în linie) în care un om joacă împotriva calculator
 | Vlad | Marian |
 |---|---|
 | ⬜ Ultimele corecturi și un README curat (comun) | ⬜ Ultimele corecturi și un README curat (comun) |
-| ⬜ Repetarea demo-ului: joc live cu un număr mic și unul mare de simulări (comun) | ⬜ Repetarea demo-ului: joc live cu un număr mic și unul mare de simulări (comun) |
-| ⬜ Să poată explica tot algoritmul | ⬜ Să poată explica tot algoritmul |
+| ⬜ Repetarea demo-ului: joc live împotriva MCTS și împotriva minimax (comun) | ⬜ Repetarea demo-ului: joc live împotriva MCTS și împotriva minimax (comun) |
+| ⬜ Să poată explica ambii algoritmi | ⬜ Să poată explica ambii algoritmi |
