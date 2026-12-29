@@ -2,7 +2,7 @@
 
 Proiect pentru disciplina Inteligență Artificială: un joc de Connect Four (4 în linie) în care un om joacă împotriva calculatorului. Calculatorul își alege mutările cu unul dintre doi algoritmi, la alegerea utilizatorului: Monte Carlo Tree Search (MCTS) sau minimax.
 
-> **Stadiu:** în lucru. Se poate juca împotriva calculatorului în interfața grafică. Urmează experimentele care compară cei doi algoritmi. Detalii în [PROGRESS.md](PROGRESS.md).
+> **Stadiu:** în lucru. Jocul și experimentele care compară cei doi algoritmi sunt gata. Urmează documentația. Detalii în [PROGRESS.md](PROGRESS.md).
 
 ## Jocul
 
@@ -26,6 +26,21 @@ La final se alege mutarea cu cele mai multe vizite. Utilizatorul poate seta num�
 Minimax calculează toate variantele cu un anumit număr de mutări înainte, presupunând că ambii jucători joacă optim: AI-ul alege scorul maxim, iar adversarul scorul minim. Pozițiile neterminate primesc un scor estimat, în funcție de grupurile de 4 celule care mai pot fi câștigate și de piesele din centru. Retezarea alfa-beta sare peste variantele care nu mai pot schimba rezultatul.
 
 Utilizatorul poate seta adâncimea de căutare, între 1 și 8 mutări înainte.
+
+## Compararea algoritmilor
+
+Fiecare pereche a jucat 30 de partide, câte 15 cu fiecare algoritm la prima mutare:
+
+| MCTS | Minimax | Victorii MCTS – minimax | Timp pe mutare MCTS / minimax |
+|---|---|---|---|
+| 200 de simulări | adâncime 3 | 8 – 22 | 0,004 s / 0,002 s |
+| 1000 de simulări | adâncime 4 | 11 – 19 | 0,019 s / 0,007 s |
+| 1000 de simulări | adâncime 5 | 13 – 17 | 0,019 s / 0,018 s |
+| 5000 de simulări | adâncime 5 | 20 – 10 | 0,092 s / 0,017 s |
+
+Minimax a câștigat mai des în primele trei perechi, dar la 1000 de simulări și adâncime 5 diferența este prea mică pentru a spune care algoritm este mai bun, iar timpii sunt aproape egali. Cu 5000 de simulări, MCTS a câștigat mai des, dar a avut nevoie de aproximativ 5 ori mai mult timp pe mutare. La 30 de partide pe pereche, rezultatele rămân orientative.
+
+Toate rezultatele, inclusiv cele dintre variante de MCTS cu numere diferite de simulări, sunt în [results/REZULTATE.md](results/REZULTATE.md).
 
 ## Structura proiectului
 
@@ -52,7 +67,13 @@ Codul este organizat după modelul MVC (Model–View–Controller):
 | `src/view/minimax_view.py` | Arborele minimax, de-a lungul drumului anticipat |
 | `src/view/canvas.py`, `src/view/theme.py` | Desenarea la orice rezoluție; dimensiuni și culori |
 | `src/controller/game_controller.py` | Transformă click-urile și tastele în acțiuni și decide când mută AI-ul |
+| `src/experiments.py` | Partide AI vs AI pentru compararea algoritmilor |
+| `results/` | Rezultatele experimentelor, în format Markdown și CSV |
 | `tests/` | Teste unitare |
+
+### Diagrama arhitecturii
+
+![Diagrama arhitecturii proiectului](MarianMihalcut-proiect-IA-diagram.png)
 
 ## Instalare
 
@@ -71,6 +92,14 @@ python src/main.py
 ```
 
 Jocul se deschide pe tot ecranul; pentru ieșire, apasă Esc sau butonul „Ieșire”. Apasă pe o coloană pentru a plasa o piesă. În panoul din dreapta poți alege algoritmul, poți seta numărul de simulări sau adâncimea, poți alege cine începe și poți porni un joc nou. După fiecare mutare a AI-ului, în dreapta apare analiza lui: arborele căutării pentru MCTS sau, pentru minimax, scorurile de pe fiecare nivel al drumului anticipat.
+
+## Rularea experimentelor
+
+```bash
+python src/experiments.py
+```
+
+Comanda se rulează din rădăcina proiectului și suprascrie fișierele din `results/`.
 
 ## Rularea testelor
 

@@ -124,7 +124,7 @@ def main() -> None:
 
     # 1. Experimente MCTS vs MCTS (50 / 200 / 1000 / 5000)
     mcts_levels = [50, 200, 1000, 5000]
-    mcts_games_per_side = 5  # 10 partide per pereche
+    mcts_games_per_side = 15  # 30 de partide per pereche
     print("=== Experimente MCTS vs MCTS ===")
     mcts_rows = [
         evaluate_pair(Agent(MCTS, a), Agent(MCTS, b), mcts_games_per_side)
@@ -139,7 +139,7 @@ def main() -> None:
         (Agent(MCTS, 1000), Agent(MINIMAX, 5)),
         (Agent(MCTS, 5000), Agent(MINIMAX, 5)),
     ]
-    mm_games_per_side = 5  # 10 partide per pereche
+    mm_games_per_side = 15  # 30 de partide per pereche
     print("\n=== Experimente MCTS vs Minimax ===")
     mm_rows = [
         evaluate_pair(a, b, mm_games_per_side)
