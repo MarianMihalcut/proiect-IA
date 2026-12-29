@@ -29,16 +29,16 @@ Utilizatorul poate seta adâncimea de căutare, între 1 și 8 mutări înainte.
 
 ## Compararea algoritmilor
 
-Fiecare pereche a jucat 10 partide, câte 5 cu fiecare algoritm la prima mutare:
+Fiecare pereche a jucat 30 de partide, câte 15 cu fiecare algoritm la prima mutare:
 
 | MCTS | Minimax | Victorii MCTS – minimax | Timp pe mutare MCTS / minimax |
 |---|---|---|---|
-| 200 de simulări | adâncime 3 | 1 – 9 | 0,014 s / 0,005 s |
-| 1000 de simulări | adâncime 4 | 2 – 8 | 0,064 s / 0,016 s |
-| 1000 de simulări | adâncime 5 | 2 – 8 | 0,065 s / 0,052 s |
-| 5000 de simulări | adâncime 5 | 7 – 3 | 0,313 s / 0,044 s |
+| 200 de simulări | adâncime 3 | 8 – 22 | 0,004 s / 0,002 s |
+| 1000 de simulări | adâncime 4 | 11 – 19 | 0,019 s / 0,007 s |
+| 1000 de simulări | adâncime 5 | 13 – 17 | 0,019 s / 0,018 s |
+| 5000 de simulări | adâncime 5 | 20 – 10 | 0,092 s / 0,017 s |
 
-În aceste partide, minimax a câștigat mai des și a mutat mai repede, cu excepția ultimei perechi: cu 5000 de simulări, MCTS a câștigat mai des, dar a avut nevoie de aproximativ 7 ori mai mult timp pe mutare. Numărul de partide este mic, deci rezultatele sunt orientative.
+Minimax a câștigat mai des în primele trei perechi, dar la 1000 de simulări și adâncime 5 diferența este prea mică pentru a spune care algoritm este mai bun, iar timpii sunt aproape egali. Cu 5000 de simulări, MCTS a câștigat mai des, dar a avut nevoie de aproximativ 5 ori mai mult timp pe mutare. La 30 de partide pe pereche, rezultatele rămân orientative.
 
 Toate rezultatele, inclusiv cele dintre variante de MCTS cu numere diferite de simulări, sunt în [results/REZULTATE.md](results/REZULTATE.md).
 
